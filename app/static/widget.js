@@ -2,7 +2,7 @@
   var script = document.currentScript;
   var base = (script && script.getAttribute("data-api-base")) || window.location.origin;
   var familyId = (script && script.getAttribute("data-family-id")) || "FAM-DEMO-01";
-  var userName = (script && script.getAttribute("data-user-name")) || "Rahul Menon";
+  var userName = (script && script.getAttribute("data-user-name")) || "NRI Client";
 
   var container = document.createElement("div");
   container.style.position = "fixed";
@@ -34,7 +34,7 @@
   drawer.appendChild(iframe);
 
   var btn = document.createElement("button");
-  btn.textContent = "FEMA Assistant";
+  btn.textContent = "🤖 FEMA Assistant";
   btn.style.background = "#0f766e";
   btn.style.color = "#ffffff";
   btn.style.border = "none";
@@ -48,7 +48,7 @@
   btn.onclick = function () {
     var open = drawer.style.display === "block";
     drawer.style.display = open ? "none" : "block";
-    btn.textContent = open ? "FEMA Assistant" : "Close Assistant";
+    btn.textContent = open ? "🤖 FEMA Assistant" : "Close Assistant";
   };
 
   container.appendChild(drawer);

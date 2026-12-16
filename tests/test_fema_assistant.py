@@ -33,9 +33,12 @@ class TestFemaAssistant(unittest.TestCase):
         ui = self.client.get("/")
         self.assertEqual(ui.status_code, 200)
         self.assertIn("NRI India Desk", ui.text)
+        self.assertIn("bot-logo", ui.text)
         self.assertIn("mic-btn", ui.text)
-        self.assertIn("speechSynthesis", ui.text)
         self.assertIn("lang-select", ui.text)
+        self.assertNotIn("Rahul Menon", ui.text)
+        self.assertNotIn("Auto-Speak", ui.text)
+        self.assertNotIn("🔊 Listen", ui.text)
 
         widget = self.client.get("/widget.js")
         self.assertEqual(widget.status_code, 200)

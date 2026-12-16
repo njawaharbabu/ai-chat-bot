@@ -49,6 +49,42 @@
       gap: 10px;
       flex-wrap: wrap;
     }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .bot-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(224, 242, 238, 0.16);
+      border: 1px solid rgba(153, 246, 228, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #99f6e4;
+    }
+    .bot-msg-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--action-teal);
+    }
+    .bot-msg-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--soft-mint);
+      color: var(--deep-teal);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
     .brand-eyebrow {
       font-size: 11px;
       letter-spacing: 0.08em;
@@ -148,12 +184,6 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-bottom-left-radius: 4px;
-    }
-    .msg-actions {
-      margin-top: 8px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
     .speak-btn {
       background: var(--canvas);
@@ -336,21 +366,30 @@
 <body>
   <div class="shell">
     <div class="header">
-      <div>
-        <div class="brand-eyebrow">NRI India Desk</div>
-        <div class="brand-title" id="user-greeting">FEMA &amp; Workspace Assistant</div>
+      <div class="header-brand">
+        <div class="bot-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="7" width="18" height="13" rx="4"></rect>
+            <path d="M12 3v4"></path>
+            <circle cx="12" cy="2.5" r="1"></circle>
+            <circle cx="9" cy="13" r="1.2" fill="currentColor"></circle>
+            <circle cx="15" cy="13" r="1.2" fill="currentColor"></circle>
+            <path d="M9 17h6"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-eyebrow">NRI India Desk</div>
+          <div class="brand-title" id="user-greeting">FEMA Assistant</div>
+        </div>
       </div>
       <div class="header-controls">
-        <select id="lang-select" class="lang-select" title="Voice &amp; Speech Language">
+        <select id="lang-select" class="lang-select" title="Voice Input Language">
           <option value="en-IN">English (IN)</option>
           <option value="te-IN">తెలుగు (Telugu)</option>
           <option value="ta-IN">தமிழ் (Tamil)</option>
           <option value="hi-IN">हिन्दी (Hindi)</option>
           <option value="en-US">English (US)</option>
         </select>
-        <button id="voice-reply-toggle" class="voice-toggle active" type="button" title="Automatically speak assistant replies">
-          🔊 Auto-Speak: ON
-        </button>
         <button id="reset-chat-btn" class="voice-toggle" type="button" onclick="resetSession()" title="Start a fresh conversation">
           ↺ New Chat
         </button>
@@ -389,7 +428,6 @@
     const API_BASE = "";
     let sessionId = localStorage.getItem("nri_desk_session_id") || "";
     let lastUserPrompt = "Need FEMA Advocate review on my NRI account status.";
-    let autoSpeak = true;
     let recognition = null;
     let isListening = false;
 
@@ -407,38 +445,7 @@
       label.textContent = text;
     }
 
-    function stripMarkdownForSpeech(text) {
-      return (text || "")
-        .replace(/[*_`#]+/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
-    }
-
-    function speakText(text) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const clean = stripMarkdownForSpeech(text);
-      if (!clean) return;
-
-      const utterance = new SpeechSynthesisUtterance(clean);
-      const lang = getSelectedLanguage();
-      utterance.lang = lang;
-      const voices = window.speechSynthesis.getVoices();
-      const matched = voices.find(v => v.lang.toLowerCase() === lang.toLowerCase()) ||
-                      voices.find(v => v.lang.toLowerCase().startsWith(lang.split("-")[0].toLowerCase()));
-      if (matched) utterance.voice = matched;
-
-      utterance.onstart = () => setVoiceStatus(true, "Speaking assistant reply...", false);
-      utterance.onend = () => { if (!isListening) setVoiceStatus(false); };
-      utterance.onerror = () => { if (!isListening) setVoiceStatus(false); };
-
-      window.speechSynthesis.speak(utterance);
-    }
-
     function stopAllVoice() {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
       if (recognition && isListening) {
         recognition.stop();
       }
@@ -459,6 +466,13 @@
       const div = document.createElement("div");
       div.className = `msg ${role}`;
 
+      if (role === "assistant") {
+        const botHeader = document.createElement("div");
+        botHeader.className = "bot-msg-header";
+        botHeader.innerHTML = `<span class="bot-msg-icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="4"></rect><path d="M12 3v4"></path><circle cx="9" cy="13" r="1.2" fill="currentColor"></circle><circle cx="15" cy="13" r="1.2" fill="currentColor"></circle></svg></span><span>FEMA Bot</span>`;
+        div.appendChild(botHeader);
+      }
+
       if (role === "assistant" && data && data.progress_step) {
         const step = document.createElement("div");
         step.className = "step-pill";
@@ -469,28 +483,6 @@
       const body = document.createElement("div");
       body.textContent = text;
       div.appendChild(body);
-
-      if (role === "assistant") {
-        const spokenText = (data && data.spoken_summary) ? data.spoken_summary : text;
-        const actions = document.createElement("div");
-        actions.className = "msg-actions";
-
-        const listenBtn = document.createElement("button");
-        listenBtn.className = "speak-btn";
-        listenBtn.type = "button";
-        listenBtn.textContent = "🔊 Listen";
-        listenBtn.onclick = () => speakText(spokenText);
-        actions.appendChild(listenBtn);
-
-        const stopBtn = document.createElement("button");
-        stopBtn.className = "speak-btn";
-        stopBtn.type = "button";
-        stopBtn.textContent = "⏹ Stop";
-        stopBtn.onclick = () => stopAllVoice();
-        actions.appendChild(stopBtn);
-
-        div.appendChild(actions);
-      }
 
       if (role === "assistant" && data) {
         if (data.quick_options && data.quick_options.length) {
@@ -554,7 +546,7 @@
         body: JSON.stringify({
           session_id: sessionId || null,
           family_id: params.get("family_id") || "FAM-DEMO-01",
-          user_name: params.get("user_name") || "Rahul Menon",
+          user_name: params.get("user_name") || "NRI Client",
           country_of_residence: params.get("country") || "United Arab Emirates",
           consent_granted: true
         })
@@ -562,7 +554,6 @@
       const data = await resp.json();
       sessionId = data.session_id;
       localStorage.setItem("nri_desk_session_id", sessionId);
-      document.getElementById("user-greeting").textContent = `Hello, ${data.user_name}`;
       updateAllowance(data.allowance);
 
       if (data.messages && data.messages.length) {
@@ -595,9 +586,6 @@
         const data = await resp.json();
         updateAllowance(data.allowance);
         addMessage("assistant", data.reply, data);
-        if (autoSpeak || inputMode === "voice") {
-          speakText(data.spoken_summary || data.reply);
-        }
       } catch (err) {
         addMessage("assistant", "Unable to reach the FEMA assistant service. Please try again.");
       } finally {
@@ -636,17 +624,7 @@
       }
       updateAllowance(data.allowance);
       addMessage("assistant", data.message);
-      if (autoSpeak) speakText(data.message);
     }
-
-    document.getElementById("voice-reply-toggle").addEventListener("click", (e) => {
-      autoSpeak = !autoSpeak;
-      e.target.classList.toggle("active", autoSpeak);
-      e.target.textContent = autoSpeak ? "🔊 Auto-Speak: ON" : "🔇 Auto-Speak: OFF";
-      if (!autoSpeak && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-    });
 
     document.getElementById("mic-btn").addEventListener("click", () => {
       if (!SpeechRecognitionAPI) {
@@ -657,10 +635,6 @@
       if (isListening && recognition) {
         stopAllVoice();
         return;
-      }
-
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
       }
 
       recognition = new SpeechRecognitionAPI();
