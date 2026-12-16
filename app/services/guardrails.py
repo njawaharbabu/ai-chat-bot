@@ -101,7 +101,22 @@ def detect_intent(user_message: str, context: Dict[str, Any]) -> str:
 
     if screen_hint in ("D4", "D5") or any(
         kw in lower
-        for kw in ("repatriat", "send money abroad", "remit", "15ca", "15cb", "sale proceeds", "nro to nre", "nro transfer", "usd 1 million", "1m limit")
+        for kw in (
+            "repatriat",
+            "send money abroad",
+            "send money",
+            "transfer",
+            "from india to",
+            "move money",
+            "remit",
+            "15ca",
+            "15cb",
+            "sale proceeds",
+            "nro to nre",
+            "nro transfer",
+            "usd 1 million",
+            "1m limit",
+        )
     ):
         return "repatriation_planner"
 

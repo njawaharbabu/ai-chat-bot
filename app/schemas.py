@@ -103,6 +103,8 @@ class ChatRequest(BaseModel):
 
     session_id: str
     message: str = Field(..., min_length=1, max_length=4000)
+    input_mode: Literal["text", "voice"] = Field(default="text", description="How the user submitted this message")
+    language: str = Field(default="en-IN", description="BCP-47 voice/UI language tag (e.g., en-IN, te-IN, ta-IN, hi-IN)")
     context: Dict[str, Any] = Field(
         default_factory=dict,
         description="Optional structured UI state (active screen ID like D1/D4, selected accounts, etc.)",
@@ -114,6 +116,9 @@ class ChatResponse(BaseModel):
 
     session_id: str
     reply: str
+    spoken_summary: str = ""
+    input_mode: Literal["text", "voice"] = "text"
+    language: str = "en-IN"
     intent: str
     rule_version: str
     effective_date: str
@@ -121,6 +126,8 @@ class ChatResponse(BaseModel):
     assumptions: List[str] = Field(default_factory=list)
     missing_info: List[str] = Field(default_factory=list)
     checklist: List[ChecklistItem] = Field(default_factory=list)
+    quick_options: List[str] = Field(default_factory=list)
+    progress_step: Optional[str] = None
     structured_card: Optional[Dict[str, Any]] = None
     guardrail_flags: List[str] = Field(default_factory=list)
     allowance: AllowanceInfo

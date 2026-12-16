@@ -33,6 +33,9 @@ class TestFemaAssistant(unittest.TestCase):
         ui = self.client.get("/")
         self.assertEqual(ui.status_code, 200)
         self.assertIn("NRI India Desk", ui.text)
+        self.assertIn("mic-btn", ui.text)
+        self.assertIn("speechSynthesis", ui.text)
+        self.assertIn("lang-select", ui.text)
 
         widget = self.client.get("/widget.js")
         self.assertEqual(widget.status_code, 200)
@@ -123,6 +126,23 @@ class TestFemaAssistant(unittest.TestCase):
         self.assertGreaterEqual(len(rep_data["checklist"]), 4)
         self.assertIn("never holds", rep_data["reply"].lower())
 
+        # Voice input mode metadata & markdown-stripped spoken summary
+        voice_chat = self.client.post(
+            "/api/v1/chat",
+            json={
+                "session_id": sid,
+                "message": "Check my query allowance",
+                "input_mode": "voice",
+                "language": "te-IN",
+            },
+        )
+        self.assertEqual(voice_chat.status_code, 200)
+        vdata = voice_chat.json()
+        self.assertEqual(vdata["input_mode"], "voice")
+        self.assertEqual(vdata["language"], "te-IN")
+        self.assertTrue(len(vdata["spoken_summary"]) > 0)
+        self.assertNotIn("**", vdata["spoken_summary"])
+
     def test_investment_precheck_guardrail(self):
         sess = self.client.post("/api/v1/sessions", json={"consent_granted": True}).json()
         sid = sess["session_id"]
@@ -169,6 +189,38 @@ class TestFemaAssistant(unittest.TestCase):
             json={"session_id": sid, "question_or_summary": "One more question"},
         )
         self.assertEqual(r3.status_code, 402)
+
+    def test_guided_multi_turn_repatriation_flow(self):
+        sess = self.client.post("/api/v1/sessions", json={"consent_granted": True}).json()
+        sid = sess["session_id"]
+
+        # Turn 1: User states Dubai transfer of ₹20 lakh without source
+        t1 = self.client.post(
+            "/api/v1/chat",
+            json={"session_id": sid, "message": "I am living in Dubai. I want to transfer ₹20 lakh from India to Dubai."},
+        ).json()
+        self.assertEqual(t1["intent"], "repatriation_planner")
+        self.assertIn("where does the money come from", t1["reply"].lower())
+        self.assertEqual(t1["quick_options"], ["NRO account", "Property sale", "Investment", "Inheritance", "Gift"])
+
+        # Turn 2: User selects Property sale
+        t2 = self.client.post(
+            "/api/v1/chat",
+            json={"session_id": sid, "message": "Property sale."},
+        ).json()
+        self.assertEqual(t2["intent"], "repatriation_planner")
+        self.assertIn("property sale details", t2["reply"].lower())
+        self.assertIn("financial year", t2["reply"].lower())
+
+        # Turn 3: User provides property sale details & FY
+        t3 = self.client.post(
+            "/api/v1/chat",
+            json={"session_id": sid, "message": "Sold residential flat in FY 2026-27, capital gains tax paid."},
+        ).json()
+        self.assertEqual(t3["intent"], "repatriation_planner")
+        self.assertGreaterEqual(len(t3["checklist"]), 5)
+        self.assertIn("2,000,000", t3["reply"])
+        self.assertIn("advocate", t3["escalation"]["action_label"].lower())
 
 
 if __name__ == "__main__":

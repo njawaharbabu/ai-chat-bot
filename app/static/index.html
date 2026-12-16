@@ -12,6 +12,7 @@
       --warm-alert: #fef3c7;
       --warm-border: #f59e0b;
       --urgent-red: #fee2e2;
+      --urgent-text: #b91c1c;
       --canvas: #f4f7f6;
       --card: #ffffff;
       --text: #0f172a;
@@ -30,7 +31,7 @@
     }
     .shell {
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       background: var(--card);
       display: flex;
       flex-direction: column;
@@ -41,11 +42,12 @@
     .header {
       background: var(--deep-teal);
       color: #ffffff;
-      padding: 14px 18px;
+      padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
     .brand-eyebrow {
       font-size: 11px;
@@ -59,15 +61,40 @@
       font-weight: 700;
       margin-top: 2px;
     }
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
     .allowance-pill {
       background: rgba(224, 242, 238, 0.16);
       border: 1px solid rgba(153, 246, 228, 0.35);
       color: #ecfdf5;
-      padding: 6px 10px;
+      padding: 5px 10px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
       white-space: nowrap;
+    }
+    .voice-toggle, .lang-select {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(153, 246, 228, 0.35);
+      color: #ffffff;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+    .lang-select option {
+      color: var(--text);
+      background: #ffffff;
+    }
+    .voice-toggle.active {
+      background: var(--soft-mint);
+      color: var(--deep-teal);
     }
     .quick-bar {
       padding: 10px 14px;
@@ -122,6 +149,26 @@
       border: 1px solid var(--border);
       border-bottom-left-radius: 4px;
     }
+    .msg-actions {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .speak-btn {
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      color: var(--deep-teal);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .speak-btn:hover {
+      background: var(--soft-mint);
+      border-color: var(--action-teal);
+    }
     .meta-box {
       margin-top: 10px;
       padding: 10px 12px;
@@ -164,6 +211,36 @@
       white-space: nowrap;
       height: fit-content;
     }
+    .step-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--deep-teal);
+      background: var(--soft-mint);
+      border-radius: 999px;
+      padding: 3px 9px;
+      margin-bottom: 6px;
+    }
+    .option-list {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .option-btn {
+      background: var(--soft-mint);
+      color: var(--deep-teal);
+      border: 1px solid var(--action-teal);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .option-btn:hover {
+      background: var(--action-teal);
+      color: #ffffff;
+    }
     .escalate-btn {
       margin-top: 10px;
       width: 100%;
@@ -180,6 +257,23 @@
       background: var(--action-teal);
       color: #ffffff;
     }
+    .voice-status {
+      display: none;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--soft-mint);
+      color: var(--deep-teal);
+      border-top: 1px solid var(--border);
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .voice-status.visible { display: flex; }
+    .voice-status.recording {
+      background: var(--urgent-red);
+      color: var(--urgent-text);
+    }
     .notice-bar {
       padding: 7px 14px;
       font-size: 11.5px;
@@ -193,6 +287,7 @@
       padding: 12px 14px;
       background: var(--card);
       border-top: 1px solid var(--border);
+      align-items: center;
     }
     .composer input {
       flex: 1;
@@ -203,17 +298,39 @@
       outline: none;
     }
     .composer input:focus { border-color: var(--action-teal); }
-    .composer button {
+    .mic-btn {
+      background: var(--soft-mint);
+      color: var(--deep-teal);
+      border: 1px solid var(--action-teal);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mic-btn.listening {
+      background: var(--urgent-red);
+      color: var(--urgent-text);
+      border-color: var(--urgent-text);
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.65; }
+      100% { opacity: 1; }
+    }
+    .send-btn {
       background: var(--action-teal);
       color: #ffffff;
       border: none;
       border-radius: 10px;
-      padding: 0 18px;
+      padding: 10px 16px;
       font-weight: 700;
       font-size: 14px;
       cursor: pointer;
     }
-    .composer button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
   </style>
 </head>
 <body>
@@ -223,7 +340,22 @@
         <div class="brand-eyebrow">NRI India Desk</div>
         <div class="brand-title" id="user-greeting">FEMA &amp; Workspace Assistant</div>
       </div>
-      <div class="allowance-pill" id="allowance-pill">5 / 5 queries left</div>
+      <div class="header-controls">
+        <select id="lang-select" class="lang-select" title="Voice &amp; Speech Language">
+          <option value="en-IN">English (IN)</option>
+          <option value="te-IN">తెలుగు (Telugu)</option>
+          <option value="ta-IN">தமிழ் (Tamil)</option>
+          <option value="hi-IN">हिन्दी (Hindi)</option>
+          <option value="en-US">English (US)</option>
+        </select>
+        <button id="voice-reply-toggle" class="voice-toggle active" type="button" title="Automatically speak assistant replies">
+          🔊 Auto-Speak: ON
+        </button>
+        <button id="reset-chat-btn" class="voice-toggle" type="button" onclick="resetSession()" title="Start a fresh conversation">
+          ↺ New Chat
+        </button>
+        <div class="allowance-pill" id="allowance-pill">5 / 5 queries left</div>
+      </div>
     </div>
 
     <div class="quick-bar">
@@ -236,13 +368,19 @@
 
     <div class="messages" id="messages"></div>
 
+    <div class="voice-status" id="voice-status">
+      <span id="voice-status-text">Listening...</span>
+      <button id="stop-voice-btn" type="button" class="speak-btn" onclick="stopAllVoice()">Stop</button>
+    </div>
+
     <div class="notice-bar">
       Preliminary regulatory triage only — Advocate/CA sign-off required before formal advice. We never hold client funds or ask for e-filing passwords.
     </div>
 
     <form class="composer" id="chat-form">
-      <input id="chat-input" type="text" placeholder="Ask about FEMA status, repatriation, investments, or checklists..." autocomplete="off" />
-      <button id="send-btn" type="submit">Send</button>
+      <button id="mic-btn" class="mic-btn" type="button" title="Speak your question">🎤 Speak</button>
+      <input id="chat-input" type="text" placeholder="Type or click Speak to ask about FEMA..." autocomplete="off" />
+      <button id="send-btn" class="send-btn" type="submit">Send</button>
     </form>
   </div>
 
@@ -251,6 +389,64 @@
     const API_BASE = "";
     let sessionId = localStorage.getItem("nri_desk_session_id") || "";
     let lastUserPrompt = "Need FEMA Advocate review on my NRI account status.";
+    let autoSpeak = true;
+    let recognition = null;
+    let isListening = false;
+
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function getSelectedLanguage() {
+      return document.getElementById("lang-select").value || "en-IN";
+    }
+
+    function setVoiceStatus(visible, text = "", isRecording = false) {
+      const bar = document.getElementById("voice-status");
+      const label = document.getElementById("voice-status-text");
+      bar.classList.toggle("visible", visible);
+      bar.classList.toggle("recording", isRecording);
+      label.textContent = text;
+    }
+
+    function stripMarkdownForSpeech(text) {
+      return (text || "")
+        .replace(/[*_`#]+/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const clean = stripMarkdownForSpeech(text);
+      if (!clean) return;
+
+      const utterance = new SpeechSynthesisUtterance(clean);
+      const lang = getSelectedLanguage();
+      utterance.lang = lang;
+      const voices = window.speechSynthesis.getVoices();
+      const matched = voices.find(v => v.lang.toLowerCase() === lang.toLowerCase()) ||
+                      voices.find(v => v.lang.toLowerCase().startsWith(lang.split("-")[0].toLowerCase()));
+      if (matched) utterance.voice = matched;
+
+      utterance.onstart = () => setVoiceStatus(true, "Speaking assistant reply...", false);
+      utterance.onend = () => { if (!isListening) setVoiceStatus(false); };
+      utterance.onerror = () => { if (!isListening) setVoiceStatus(false); };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function stopAllVoice() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (recognition && isListening) {
+        recognition.stop();
+      }
+      isListening = false;
+      document.getElementById("mic-btn").classList.remove("listening");
+      document.getElementById("mic-btn").textContent = "🎤 Speak";
+      setVoiceStatus(false);
+    }
 
     function updateAllowance(allowance) {
       if (!allowance) return;
@@ -262,9 +458,55 @@
       const container = document.getElementById("messages");
       const div = document.createElement("div");
       div.className = `msg ${role}`;
-      div.textContent = text;
+
+      if (role === "assistant" && data && data.progress_step) {
+        const step = document.createElement("div");
+        step.className = "step-pill";
+        step.textContent = data.progress_step;
+        div.appendChild(step);
+      }
+
+      const body = document.createElement("div");
+      body.textContent = text;
+      div.appendChild(body);
+
+      if (role === "assistant") {
+        const spokenText = (data && data.spoken_summary) ? data.spoken_summary : text;
+        const actions = document.createElement("div");
+        actions.className = "msg-actions";
+
+        const listenBtn = document.createElement("button");
+        listenBtn.className = "speak-btn";
+        listenBtn.type = "button";
+        listenBtn.textContent = "🔊 Listen";
+        listenBtn.onclick = () => speakText(spokenText);
+        actions.appendChild(listenBtn);
+
+        const stopBtn = document.createElement("button");
+        stopBtn.className = "speak-btn";
+        stopBtn.type = "button";
+        stopBtn.textContent = "⏹ Stop";
+        stopBtn.onclick = () => stopAllVoice();
+        actions.appendChild(stopBtn);
+
+        div.appendChild(actions);
+      }
 
       if (role === "assistant" && data) {
+        if (data.quick_options && data.quick_options.length) {
+          const opts = document.createElement("div");
+          opts.className = "option-list";
+          data.quick_options.forEach(opt => {
+            const b = document.createElement("button");
+            b.className = "option-btn";
+            b.type = "button";
+            b.textContent = opt;
+            b.onclick = () => sendMessage(opt, "text");
+            opts.appendChild(b);
+          });
+          div.appendChild(opts);
+        }
+
         if (data.checklist && data.checklist.length) {
           const box = document.createElement("div");
           box.className = "meta-box";
@@ -327,15 +569,15 @@
         data.messages.forEach(m => addMessage(m.role, m.content));
       } else {
         addMessage("assistant",
-          "Welcome to your NRI India Desk FEMA Assistant. Pick a quick action above or ask a question about FEMA residency, repatriation limits, document checklists, or investment routes."
+          "Welcome to your NRI India Desk FEMA Assistant. Type or click Speak to ask about FEMA residency, repatriation limits, document checklists, or investment routes."
         );
       }
     }
 
-    async function sendMessage(text) {
+    async function sendMessage(text, inputMode = "text") {
       if (!text.trim()) return;
       lastUserPrompt = text;
-      addMessage("user", text);
+      addMessage("user", inputMode === "voice" ? `🎤 ${text}` : text);
       const sendBtn = document.getElementById("send-btn");
       sendBtn.disabled = true;
 
@@ -343,11 +585,19 @@
         const resp = await fetch(`${API_BASE}/api/v1/chat`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ session_id: sessionId, message: text })
+          body: JSON.stringify({
+            session_id: sessionId,
+            message: text,
+            input_mode: inputMode,
+            language: getSelectedLanguage()
+          })
         });
         const data = await resp.json();
         updateAllowance(data.allowance);
         addMessage("assistant", data.reply, data);
+        if (autoSpeak || inputMode === "voice") {
+          speakText(data.spoken_summary || data.reply);
+        }
       } catch (err) {
         addMessage("assistant", "Unable to reach the FEMA assistant service. Please try again.");
       } finally {
@@ -356,7 +606,15 @@
     }
 
     function sendQuick(text) {
-      sendMessage(text);
+      sendMessage(text, "text");
+    }
+
+    async function resetSession() {
+      stopAllVoice();
+      localStorage.removeItem("nri_desk_session_id");
+      sessionId = "";
+      document.getElementById("messages").innerHTML = "";
+      await initSession();
     }
 
     async function escalateLast(urgency = "standard") {
@@ -378,14 +636,90 @@
       }
       updateAllowance(data.allowance);
       addMessage("assistant", data.message);
+      if (autoSpeak) speakText(data.message);
     }
+
+    document.getElementById("voice-reply-toggle").addEventListener("click", (e) => {
+      autoSpeak = !autoSpeak;
+      e.target.classList.toggle("active", autoSpeak);
+      e.target.textContent = autoSpeak ? "🔊 Auto-Speak: ON" : "🔇 Auto-Speak: OFF";
+      if (!autoSpeak && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+
+    document.getElementById("mic-btn").addEventListener("click", () => {
+      if (!SpeechRecognitionAPI) {
+        setVoiceStatus(true, "Voice recognition requires Chrome, Edge, or Safari. Please type your question below.", false);
+        return;
+      }
+
+      if (isListening && recognition) {
+        stopAllVoice();
+        return;
+      }
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      recognition = new SpeechRecognitionAPI();
+      recognition.lang = getSelectedLanguage();
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      const micBtn = document.getElementById("mic-btn");
+      const input = document.getElementById("chat-input");
+      let finalTranscript = "";
+
+      recognition.onstart = () => {
+        isListening = true;
+        micBtn.classList.add("listening");
+        micBtn.textContent = "⏹ Stop";
+        setVoiceStatus(true, `Listening (${recognition.lang})... Speak now`, true);
+      };
+
+      recognition.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const piece = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += piece + " ";
+          } else {
+            interim += piece;
+          }
+        }
+        input.value = (finalTranscript + interim).trim();
+      };
+
+      recognition.onerror = (event) => {
+        isListening = false;
+        micBtn.classList.remove("listening");
+        micBtn.textContent = "🎤 Speak";
+        setVoiceStatus(true, `Voice error: ${event.error}. Check microphone permissions.`, false);
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        micBtn.classList.remove("listening");
+        micBtn.textContent = "🎤 Speak";
+        setVoiceStatus(false);
+        const spoken = input.value.trim();
+        if (spoken && finalTranscript.trim()) {
+          input.value = "";
+          sendMessage(spoken, "voice");
+        }
+      };
+
+      recognition.start();
+    });
 
     document.getElementById("chat-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const input = document.getElementById("chat-input");
       const val = input.value;
       input.value = "";
-      sendMessage(val);
+      sendMessage(val, "text");
     });
 
     initSession();
